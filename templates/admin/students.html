@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Students – HMS Admin{% endblock %}
+{% block page_title %}Students{% endblock %}
+
+{% block sidebar_links %}
+<a href="{{ url_for('admin_dashboard') }}" class="nav-link">
+  <i data-feather="grid"></i><span>Overview</span>
+</a>
+<a href="{{ url_for('admin_students') }}" class="nav-link active">
+  <i data-feather="users"></i><span>Students</span>
+</a>
+<a href="{{ url_for('admin_rooms') }}" class="nav-link">
+  <i data-feather="home"></i><span>Rooms</span>
+</a>
+<a href="{{ url_for('admin_fees') }}" class="nav-link">
+  <i data-feather="credit-card"></i><span>Fees</span>
+</a>
+<a href="{{ url_for('admin_complaints') }}" class="nav-link">
+  <i data-feather="message-circle"></i><span>Complaints</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <h3><i data-feather="users"></i> All Students ({{ students|length }})</h3>
+    <input type="text" id="search-input" placeholder="Search students..." class="search-input" oninput="filterTable()" />
+  </div>
+  <div class="panel-body">
+    {% if students %}
+    <div class="table-wrap">
+      <table class="data-table" id="students-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Course</th>
+            <th>Room</th>
+            <th>Fee Status</th>
+            <th>Registered</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in students %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ s.full_name }}</strong></td>
+            <td class="text-muted">@{{ s.username }}</td>
+            <td>{{ s.email }}</td>
+            <td>{{ s.course or '—' }}</td>
+            <td>
+              {% if s.room_number %}
+                <span class="badge badge-info">Room {{ s.room_number }}</span>
+              {% else %}
+                <span class="badge badge-warning">Unallocated</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if s.fee_status == 'Paid' %}
+                <span class="badge badge-success">Paid</span>
+              {% elif s.fee_status == 'Unpaid' %}
+                <span class="badge badge-danger">Unpaid</span>
+              {% else %}
+                <span class="badge">—</span>
+              {% endif %}
+            </td>
+            <td class="text-muted">{{ s.created_at[:10] if s.created_at else '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty-state">
+        <i data-feather="users"></i>
+        <p>No students registered yet.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterTable() {
+  const q    = document.getElementById('search-input').value.toLowerCase();
+  const rows = document.querySelectorAll('#students-table tbody tr');
+  rows.forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login – Hostel Management System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+</head>
+<body class="auth-page">
+
+<div class="auth-container">
+
+  <!-- Left panel – branding -->
+  <div class="auth-left">
+    <div class="auth-brand">
+      <div class="auth-logo">🏠</div>
+      <h1>Hostel<br/>Management<br/>System</h1>
+      <p>A modern platform to manage student accommodation, rooms, fees and complaints.</p>
+    </div>
+    <div class="auth-deco">
+      <div class="deco-circle c1"></div>
+      <div class="deco-circle c2"></div>
+      <div class="deco-circle c3"></div>
+    </div>
+  </div>
+
+  <!-- Right panel – form -->
+  <div class="auth-right">
+    <div class="auth-card">
+      <h2>Welcome back</h2>
+      <p class="auth-sub">Sign in to your account</p>
+
+      <!-- Flash messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <!-- Role Toggle -->
+      <div class="role-toggle">
+        <button class="role-btn active" id="btn-student" onclick="setRole('student')">
+          <i data-feather="user"></i> Student
+        </button>
+        <button class="role-btn" id="btn-admin" onclick="setRole('admin')">
+          <i data-feather="shield"></i> Admin
+        </button>
+      </div>
+
+      <form method="POST" action="{{ url_for('login') }}" class="auth-form">
+        <input type="hidden" name="role" id="role-input" value="student" />
+
+        <div class="form-group">
+          <label>Username</label>
+          <div class="input-wrap">
+            <i data-feather="user" class="input-icon"></i>
+            <input type="text" name="username" placeholder="Enter username" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap">
+            <i data-feather="lock" class="input-icon"></i>
+            <input type="password" name="password" id="password" placeholder="Enter password" required />
+            <button type="button" class="pw-toggle" onclick="togglePassword()">
+              <i data-feather="eye" id="eye-icon"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary full-width">Sign In</button>
+      </form>
+
+      <div class="auth-switch">
+        <span>Don't have an account?</span>
+        <a href="{{ url_for('register') }}">Register here</a>
+      </div>
+
+      <!-- Demo credentials hint -->
+      <div class="demo-hint">
+        <strong>Demo Credentials:</strong><br/>
+        Student: <code>ravi</code> / <code>ravi123</code><br/>
+        Admin: <code>admin</code> / <code>admin123</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>feather.replace();</script>
+<script>
+  function setRole(role) {
+    document.getElementById('role-input').value = role;
+    document.getElementById('btn-student').classList.toggle('active', role === 'student');
+    document.getElementById('btn-admin').classList.toggle('active', role === 'admin');
+  }
+  function togglePassword() {
+    const pw  = document.getElementById('password');
+    const ico = document.getElementById('eye-icon');
+    if (pw.type === 'password') {
+      pw.type = 'text';
+      ico.setAttribute('data-feather', 'eye-off');
+    } else {
+      pw.type = 'password';
+      ico.setAttribute('data-feather', 'eye');
+    }
+    feather.replace();
+  }
+</script>
+</body>
+</html>

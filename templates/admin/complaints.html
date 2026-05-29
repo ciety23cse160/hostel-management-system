@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Complaints – HMS Admin{% endblock %}
+{% block page_title %}Complaints{% endblock %}
+
+{% block sidebar_links %}
+<a href="{{ url_for('admin_dashboard') }}" class="nav-link">
+  <i data-feather="grid"></i><span>Overview</span>
+</a>
+<a href="{{ url_for('admin_students') }}" class="nav-link">
+  <i data-feather="users"></i><span>Students</span>
+</a>
+<a href="{{ url_for('admin_rooms') }}" class="nav-link">
+  <i data-feather="home"></i><span>Rooms</span>
+</a>
+<a href="{{ url_for('admin_fees') }}" class="nav-link">
+  <i data-feather="credit-card"></i><span>Fees</span>
+</a>
+<a href="{{ url_for('admin_complaints') }}" class="nav-link active">
+  <i data-feather="message-circle"></i><span>Complaints</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <h3><i data-feather="message-circle"></i> All Complaints ({{ complaints|length }})</h3>
+    <div class="filter-tabs" id="filter-tabs">
+      <button class="filter-tab active" onclick="filterComplaints('all', this)">All</button>
+      <button class="filter-tab" onclick="filterComplaints('Open', this)">Open</button>
+      <button class="filter-tab" onclick="filterComplaints('Resolved', this)">Resolved</button>
+    </div>
+  </div>
+  <div class="panel-body">
+    {% if complaints %}
+    <div class="complaint-list" id="complaint-list">
+      {% for c in complaints %}
+      <div class="complaint-item {{ 'resolved' if c.status == 'Resolved' else 'open' }}" data-status="{{ c.status }}">
+        <div class="complaint-header">
+          <div class="complaint-info">
+            <strong>{{ c.title }}</strong>
+            <span class="complaint-by">
+              <i data-feather="user"></i> {{ c.full_name }} (@{{ c.username }})
+            </span>
+          </div>
+          <div class="complaint-actions">
+            <span class="badge {{ 'badge-success' if c.status == 'Resolved' else 'badge-danger' }}">
+              {{ c.status }}
+            </span>
+            {% if c.status == 'Open' %}
+            <a href="{{ url_for('resolve_complaint', complaint_id=c.id) }}"
+               class="btn-sm btn-success"
+               onclick="return confirm('Mark this complaint as resolved?')">
+              <i data-feather="check"></i> Resolve
+            </a>
+            {% endif %}
+          </div>
+        </div>
+        <p class="complaint-desc">{{ c.description }}</p>
+        <small class="text-muted"><i data-feather="clock"></i> {{ c.created_at }}</small>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+      <div class="empty-state">
+        <i data-feather="check-circle"></i>
+        <p>No complaints found.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterComplaints(status, btn) {
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.complaint-item').forEach(el => {
+    if (status === 'all' || el.dataset.status === status) {
+      el.style.display = '';
+    } else {
+      el.style.display = 'none';
+    }
+  });
+}
+</script>
+{% endblock %}

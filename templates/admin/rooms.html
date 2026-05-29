@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Rooms – HMS Admin{% endblock %}
+{% block page_title %}Room Management{% endblock %}
+
+{% block sidebar_links %}
+<a href="{{ url_for('admin_dashboard') }}" class="nav-link">
+  <i data-feather="grid"></i><span>Overview</span>
+</a>
+<a href="{{ url_for('admin_students') }}" class="nav-link">
+  <i data-feather="users"></i><span>Students</span>
+</a>
+<a href="{{ url_for('admin_rooms') }}" class="nav-link active">
+  <i data-feather="home"></i><span>Rooms</span>
+</a>
+<a href="{{ url_for('admin_fees') }}" class="nav-link">
+  <i data-feather="credit-card"></i><span>Fees</span>
+</a>
+<a href="{{ url_for('admin_complaints') }}" class="nav-link">
+  <i data-feather="message-circle"></i><span>Complaints</span>
+</a>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Allocate Room Form ── -->
+<div class="panel mb-4">
+  <div class="panel-header">
+    <h3><i data-feather="plus-circle"></i> Allocate Room to Student</h3>
+  </div>
+  <div class="panel-body">
+    {% if unallocated and available %}
+    <form method="POST" action="{{ url_for('allocate_room') }}" class="inline-form">
+      <div class="form-row">
+        <div class="form-group flex-1">
+          <label>Select Student (Unallocated)</label>
+          <select name="student_id" required>
+            <option value="">— Choose Student —</option>
+            {% for s in unallocated %}
+            <option value="{{ s.id }}">{{ s.full_name }} (@{{ s.username }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group flex-1">
+          <label>Select Room (Available)</label>
+          <select name="room_id" required>
+            <option value="">— Choose Room —</option>
+            {% for r in available %}
+            <option value="{{ r.id }}">Room {{ r.room_number }} – {{ r.type }} (Floor {{ r.floor }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group align-end">
+          <button type="submit" class="btn-primary">
+            <i data-feather="check"></i> Allocate
+          </button>
+        </div>
+      </div>
+    </form>
+    {% else %}
+      <p class="text-muted">
+        {% if not unallocated %}All students are allocated rooms.{% endif %}
+        {% if not available %}No available rooms.{% endif %}
+      </p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ── Rooms Table ── -->
+<div class="panel">
+  <div class="panel-header">
+    <h3><i data-feather="home"></i> All Rooms ({{ rooms|length }})</h3>
+    <div class="room-legend">
+      <span class="dot green"></span> Available &nbsp;
+      <span class="dot red"></span> Occupied
+    </div>
+  </div>
+  <div class="panel-body">
+    <div class="rooms-grid">
+      {% for r in rooms %}
+      <div class="room-card {{ 'occupied' if r.status == 'Occupied' else 'available' }}">
+        <div class="room-number">{{ r.room_number }}</div>
+        <div class="room-details">
+          <span class="room-type">{{ r.type }}</span>
+          <span class="room-floor">Floor {{ r.floor }}</span>
+        </div>
+        <div class="room-status">
+          <span class="badge {{ 'badge-danger' if r.status == 'Occupied' else 'badge-success' }}">
+            {{ r.status }}
+          </span>
+        </div>
+        {% if r.occupant_name %}
+        <div class="room-occupant">
+          <i data-feather="user"></i> {{ r.occupant_name }}
+          <a href="{{ url_for('deallocate_room', student_id=r.id) }}"
+             onclick="return confirm('Deallocate this room?')"
+             class="btn-danger-sm" title="Deallocate">
+            <i data-feather="x"></i>
+          </a>
+        </div>
+        {% endif %}
+        <div class="room-amenities">{{ r.amenities }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

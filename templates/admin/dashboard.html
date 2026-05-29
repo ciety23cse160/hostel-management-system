@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard – HMS{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block sidebar_links %}
+<a href="{{ url_for('admin_dashboard') }}" class="nav-link active">
+  <i data-feather="grid"></i><span>Overview</span>
+</a>
+<a href="{{ url_for('admin_students') }}" class="nav-link">
+  <i data-feather="users"></i><span>Students</span>
+</a>
+<a href="{{ url_for('admin_rooms') }}" class="nav-link">
+  <i data-feather="home"></i><span>Rooms</span>
+</a>
+<a href="{{ url_for('admin_fees') }}" class="nav-link">
+  <i data-feather="credit-card"></i><span>Fees</span>
+</a>
+<a href="{{ url_for('admin_complaints') }}" class="nav-link">
+  <i data-feather="message-circle"></i><span>Complaints</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- ── Stat Cards ── -->
+<div class="cards-grid">
+  <div class="stat-card accent-blue">
+    <div class="stat-icon"><i data-feather="users"></i></div>
+    <div class="stat-body">
+      <span class="stat-label">Total Students</span>
+      <span class="stat-value">{{ total_students|default(0) }}</span>
+    </div>
+  </div>
+
+  <div class="stat-card accent-green">
+    <div class="stat-icon"><i data-feather="home"></i></div>
+    <div class="stat-body">
+      <span class="stat-label">Available Rooms</span>
+      <span class="stat-value">{{ available_rooms|default(0) }}</span>
+      <span class="stat-sub">of {{ total_rooms|default(0) }} total</span>
+    </div>
+  </div>
+
+  <div class="stat-card accent-yellow">
+    <div class="stat-icon"><i data-feather="lock"></i></div>
+    <div class="stat-body">
+      <span class="stat-label">Occupied Rooms</span>
+      <span class="stat-value">{{ occupied_rooms|default(0) }}</span>
+    </div>
+  </div>
+
+  <div class="stat-card accent-red">
+    <div class="stat-icon"><i data-feather="alert-triangle"></i></div>
+    <div class="stat-body">
+      <span class="stat-label">Open Complaints</span>
+      <span class="stat-value">{{ total_complaints|default(0) }}</span>
+    </div>
+  </div>
+
+  <div class="stat-card accent-green">
+    <div class="stat-icon"><i data-feather="check-circle"></i></div>
+    <div class="stat-body">
+      <span class="stat-label">Fees Paid</span>
+      <span class="stat-value">{{ fees_paid|default(0) }}</span>
+    </div>
+  </div>
+
+  <div class="stat-card accent-red">
+    <div class="stat-icon"><i data-feather="x-circle"></i></div>
+    <div class="stat-body">
+      <span class="stat-label">Fees Unpaid</span>
+      <span class="stat-value">{{ fees_unpaid|default(0) }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── Occupancy Bar ── -->
+<div class="panel mt-4">
+  <div class="panel-header">
+    <h3><i data-feather="bar-chart-2"></i> Room Occupancy</h3>
+  </div>
+  <div class="panel-body">
+    {% set pct = ((occupied_rooms / total_rooms) * 100)|int if total_rooms > 0 else 0 %}
+    <div class="progress-label">
+      <span>{{ occupied_rooms|default(0) }} Occupied</span>
+      <span>{{ pct }}%</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" style="width: {{ pct }}%"></div>
+    </div>
+    <div class="progress-label">
+      <span class="text-muted">{{ available_rooms|default(0) }} rooms available</span>
+      <span class="text-muted">{{ total_rooms|default(0) }} total</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── Recent Complaints ── -->
+<div class="panel mt-4">
+  <div class="panel-header">
+    <h3><i data-feather="message-circle"></i> Recent Complaints</h3>
+    <a href="{{ url_for('admin_complaints') }}" class="btn-link">View All →</a>
+  </div>
+  <div class="panel-body">
+    {% if recent_complaints %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Title</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in recent_complaints %}
+          <tr>
+            <td>{{ c.full_name|default('N/A') }}</td>
+            <td>{{ c.title|default('N/A') }}</td>
+            <td>
+              <span class="badge {{ 'badge-success' if c.status == 'Resolved' else 'badge-danger' }}">
+                {{ c.status }}
+              </span>
+            </td>
+            <td class="text-muted">{{ c.created_at[:10]|default('N/A') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty-state"><i data-feather="check-circle"></i><p>No recent complaints.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

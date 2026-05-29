@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard – HMS{% endblock %}
+{% block page_title %}My Dashboard{% endblock %}
+
+{% block sidebar_links %}
+<a href="{{ url_for('student_dashboard') }}" class="nav-link active">
+  <i data-feather="home"></i><span>Dashboard</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- ── Profile + Quick Stats ── -->
+<section class="profile-banner">
+  <div class="profile-avatar-large">{{ (student.full_name[0] if student else 'S')|upper }}</div>
+  <div class="profile-info">
+    <h2>{{ student.full_name if student else 'Student' }}</h2>
+    <p>{{ (student.course if student else 'N/A') }} &nbsp;|&nbsp; {{ (student.email if student else 'N/A') }}</p>
+    <p class="profile-phone"><i data-feather="phone"></i> {{ (student.phone if student else 'N/A') or 'N/A' }}</p>
+  </div>
+</section>
+
+<!-- ── Stat Cards ── -->
+<div class="cards-grid">
+
+  <!-- Room Card -->
+  <div class="stat-card {% if room %}accent-green{% else %}accent-yellow{% endif %}">
+    <div class="stat-icon"><i data-feather="home"></i></div>
+    <div class="stat-body">
+      <span class="stat-label">Room Allocated</span>
+      {% if room %}
+        <span class="stat-value">Room {{ room.room_number }}</span>
+        <span class="stat-sub">Floor {{ room.floor }} &nbsp;·&nbsp; {{ room.type }}</span>
+      {% else %}
+        <span class="stat-value">Not Allocated</span>
+        <span class="stat-sub">Contact admin for room assignment</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Fee Card -->
+  <div class="stat-card {% if fee and fee.status == 'Paid' %}accent-green{% else %}accent-red{% endif %}">
+    <div class="stat-icon"><i data-feather="credit-card"></i></div>
+    <div class="stat-body">
+      <span class="stat-label">Fee Status</span>
+      {% if fee %}
+        <span class="stat-value">{{ fee.status }}</span>
+        <span class="stat-sub">Amount: ₹{{ fee.amount }} &nbsp;·&nbsp; Due: {{ fee.due_date }}</span>
+      {% else %}
+        <span class="stat-value">No Fee Record</span>
+        <span class="stat-sub">Pending room allocation</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Complaints Count -->
+  <div class="stat-card accent-blue">
+    <div class="stat-icon"><i data-feather="message-circle"></i></div>
+    <div class="stat-body">
+      <span class="stat-label">My Complaints</span>
+      <span class="stat-value">{{ complaints|length if complaints else 0 }}</span>
+      <span class="stat-sub">
+        {{ complaints|selectattr('status','equalto','Open')|list|length if complaints else 0 }} Open &nbsp;·&nbsp;
+        {{ complaints|selectattr('status','equalto','Resolved')|list|length if complaints else 0 }} Resolved
+      </span>
+    </div>
+  </div>
+
+  <!-- Room Amenities (if allocated) -->
+  {% if room %}
+  <div class="stat-card accent-purple">
+    <div class="stat-icon"><i data-feather="star"></i></div>
+    <div class="stat-body">
+      <span class="stat-label">Amenities</span>
+      <span class="stat-value" style="font-size:1rem;">{{ room.amenities }}</span>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ── Submit Complaint ── -->
+<div class="panel mt-4">
+  <div class="panel-header">
+    <h3><i data-feather="alert-circle"></i> Submit a Complaint</h3>
+  </div>
+  <div class="panel-body">
+    <form method="POST" action="{{ url_for('submit_complaint') }}" class="complaint-form">
+      <div class="form-row">
+        <div class="form-group flex-1">
+          <label>Complaint Title</label>
+          <input type="text" name="title" placeholder="Brief title of the issue" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" rows="3" placeholder="Describe your complaint in detail..." required></textarea>
+      </div>
+      <button type="submit" class="btn-primary">
+        <i data-feather="send"></i> Submit Complaint
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ── Complaint History ── -->
+<div class="panel mt-4">
+  <div class="panel-header">
+    <h3><i data-feather="list"></i> Complaint History</h3>
+  </div>
+  <div class="panel-body">
+    {% if complaints %}
+      <div class="complaint-list">
+        {% for c in complaints %}
+        <div class="complaint-item {{ 'resolved' if c.status == 'Resolved' else 'open' }}">
+          <div class="complaint-meta">
+            <strong>{{ c.title }}</strong>
+            <span class="badge {{ 'badge-success' if c.status == 'Resolved' else 'badge-danger' }}">
+              {{ c.status }}
+            </span>
+          </div>
+          <p>{{ c.description }}</p>
+          <small class="text-muted">Submitted: {{ c.created_at }}</small>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i data-feather="check-circle"></i>
+        <p>No complaints submitted yet.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

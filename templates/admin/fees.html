@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Fees – HMS Admin{% endblock %}
+{% block page_title %}Fee Management{% endblock %}
+
+{% block sidebar_links %}
+<a href="{{ url_for('admin_dashboard') }}" class="nav-link">
+  <i data-feather="grid"></i><span>Overview</span>
+</a>
+<a href="{{ url_for('admin_students') }}" class="nav-link">
+  <i data-feather="users"></i><span>Students</span>
+</a>
+<a href="{{ url_for('admin_rooms') }}" class="nav-link">
+  <i data-feather="home"></i><span>Rooms</span>
+</a>
+<a href="{{ url_for('admin_fees') }}" class="nav-link active">
+  <i data-feather="credit-card"></i><span>Fees</span>
+</a>
+<a href="{{ url_for('admin_complaints') }}" class="nav-link">
+  <i data-feather="message-circle"></i><span>Complaints</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-header">
+    <h3><i data-feather="credit-card"></i> Fee Records ({{ fees|length }})</h3>
+    <input type="text" id="fee-search" placeholder="Search..." class="search-input" oninput="filterFees()" />
+  </div>
+  <div class="panel-body">
+    {% if fees %}
+    <div class="table-wrap">
+      <table class="data-table" id="fees-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student</th>
+            <th>Course</th>
+            <th>Amount</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in fees %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>
+              <strong>{{ f.full_name }}</strong><br/>
+              <small class="text-muted">@{{ f.username }}</small>
+            </td>
+            <td>{{ f.course or '—' }}</td>
+            <td>₹{{ f.amount }}</td>
+            <td>{{ f.due_date }}</td>
+            <td>
+              <span class="badge {{ 'badge-success' if f.status == 'Paid' else 'badge-danger' }}">
+                {{ f.status }}
+              </span>
+            </td>
+            <td>
+              <form method="POST" action="{{ url_for('update_fee', fee_id=f.id) }}" class="inline-action-form">
+                <select name="status" class="select-sm">
+                  <option value="Paid"   {% if f.status == 'Paid'   %}selected{% endif %}>Paid</option>
+                  <option value="Unpaid" {% if f.status == 'Unpaid' %}selected{% endif %}>Unpaid</option>
+                </select>
+                <button type="submit" class="btn-sm">Update</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty-state">
+        <i data-feather="credit-card"></i>
+        <p>No fee records found.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterFees() {
+  const q    = document.getElementById('fee-search').value.toLowerCase();
+  const rows = document.querySelectorAll('#fees-table tbody tr');
+  rows.forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}
